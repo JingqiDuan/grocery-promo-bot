@@ -13,7 +13,7 @@
       "id": "S02",
       "title": "Supabase schema SQL + database client singleton",
       "description": "Create schema/001_initial.sql with the full PostgreSQL schema from plan.md: tables users, user_promotions (with index on user_id+expiry_date), community_promotions (with index on expiry_date), community_flags (with UNIQUE constraint on promotion_id+user_id), invite_codes, scraper_runs. Create src/grocery_bot/database/client.py with a get_supabase() function that returns a cached Supabase client singleton using SUPABASE_URL and SUPABASE_KEY from Settings. Use supabase-py AsyncClient if available, else sync Client. Create src/grocery_bot/database/models.py with Pydantic BaseModel classes for: UserRow, UserPromotion, CommunityPromotion, CommunityFlag, InviteCode, ScraperRun. All date fields use datetime.date or datetime.datetime. All optional fields use Optional[T] = None.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S03",

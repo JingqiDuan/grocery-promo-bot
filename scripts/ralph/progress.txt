@@ -8,6 +8,15 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S02
+- Implemented Supabase schema SQL + database client singleton
+- Files changed: schema/001_initial.sql, src/grocery_bot/database/client.py, src/grocery_bot/database/models.py
+- **Learnings for future iterations:**
+  - `get_supabase()` uses a module-level `_supabase_client` global for singleton pattern — import this function, never call `create_client` directly
+  - Pydantic models use `Optional[T] = None` for all nullable DB fields; list fields like `reminder_hours` default to `[24]`
+  - supabase-py v2 only exposes sync `Client` (no AsyncClient in stable release) — use sync client everywhere
+---
+
 ## 2026-03-30 - S01
 - Implemented full project scaffold: pyproject.toml, directory structure, config.py, .env.example, .gitignore, tests stubs
 - Files changed: pyproject.toml, .env.example, .gitignore, src/grocery_bot/{__init__,config,handlers/__init__,telegram/__init__,claude/__init__,database/__init__,scrapers/__init__,reminders/__init__,i18n/__init__}.py, tests/{__init__,conftest}.py
