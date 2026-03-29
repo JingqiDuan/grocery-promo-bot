@@ -18,6 +18,16 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S07
+- Implemented i18n module: detector.py, en.py, zh.py with all 23 required string constants
+- Files changed: src/grocery_bot/i18n/detector.py, src/grocery_bot/i18n/en.py, src/grocery_bot/i18n/zh.py
+- **Learnings for future iterations:**
+  - `detect_language()` iterates chars checking Unicode range \u4e00-\u9fff — simple and fast
+  - String constants are module-level variables (not dicts) — `getattr(module, key, fallback)` in `__init__.py` handles missing keys gracefully
+  - REMINDER_24H and REMINDER_1H use Python `.format()` placeholders ({store_name}, {item_name}, {expiry_date}) — callers must call `.format(**kwargs)` on the result
+  - DEAL_ADDED also uses {store_name} and {item_name} placeholders
+---
+
 ## 2026-03-30 - S06
 - Implemented Claude vision module for extracting grocery deals from flyer/receipt photos
 - Files changed: src/grocery_bot/claude/vision.py

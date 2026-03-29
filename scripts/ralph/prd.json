@@ -43,7 +43,7 @@
       "id": "S07",
       "title": "i18n string constants — English and Chinese",
       "description": "Implement the i18n module. src/grocery_bot/i18n/detector.py: function detect_language(text: str) -> str that returns 'zh' if the text contains Chinese characters (Unicode range \\u4e00-\\u9fff), else 'en'. src/grocery_bot/i18n/en.py: English string constants as a dict or module-level constants covering: WELCOME_NEW, WELCOME_BACK, PENDING_ACCESS, BANNED, INVALID_CODE, CODE_ACCEPTED, REQUEST_SENT, HELP_TEXT, RATE_LIMITED, PHOTO_PROMPT, PHOTO_SELECT_PROMPT, NO_DEALS_FOUND, DEAL_ADDED, DEAL_MARKED_USED, REMINDER_24H, REMINDER_1H, SHARE_POSTED, FLAG_RECORDED, FLAG_REMOVED, SCRAPER_UNAVAILABLE, SETTINGS_UPDATED, ACCESS_APPROVED, ERROR_GENERIC. src/grocery_bot/i18n/zh.py: Same keys in Simplified Chinese. src/grocery_bot/i18n/__init__.py: get_string(key: str, language: str) -> str function that returns from en or zh dict based on language (defaults to en for unknown keys).",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S08",
