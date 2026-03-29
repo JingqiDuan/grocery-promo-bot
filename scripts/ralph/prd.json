@@ -55,7 +55,7 @@
       "id": "S09",
       "title": "Telegram command handlers",
       "description": "Implement src/grocery_bot/telegram/commands.py with async handlers for all commands. Each handler has signature (update, context). /start: handled by router (already covered in S08). /help: reply with HELP_TEXT in user's language. /list: call search_promotions tool handler with status='active', format as a Telegram message with emoji (🛒 store, 💰 price, 📅 expiry, 🏷 member card if required, ⚡ stock limited if true), reply with results or 'no active deals' message. /expiring: call get_expiring_soon with days=3, format same way. /add: reply with a prompt asking user to describe the deal in natural language; the next free-text message will be handled by message_handler. Set a user_data flag 'awaiting_deal' = True. /photo: reply with PHOTO_PROMPT, set user_data flag 'awaiting_photo' = True. /share <id>: call share_promotion, post formatted deal to TELEGRAM_COMMUNITY_CHANNEL with inline keyboard (👍 Upvote | 🚩 Flag), store msg_id. /community: call search_community_promotions with no filters, format and reply. /settings: show current language setting and reminder hours, provide inline keyboard to change language (Auto/English/中文). /approve <user_id> (admin only): call update_user_status to 'active', notify the approved user. /gencode [n] (admin only): generate a random 8-char code, insert into invite_codes with uses_remaining=n (default 1), reply with the code. /stats (admin only): query counts of users by status, total promotions, community deals, reply formatted.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S10",

@@ -18,6 +18,18 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S09
+- Implemented all Telegram command handlers in commands.py: /help, /list, /expiring, /add, /photo, /share, /community, /settings, /approve, /gencode, /stats
+- Files changed: src/grocery_bot/telegram/commands.py
+- **Learnings for future iterations:**
+  - `handle_command()` parses command from `update.message.text`, strips `@BotName` suffix, dispatches via `handlers` dict — easy to extend
+  - Admin commands (/approve, /gencode, /stats) silently return if caller is not admin (no error reply — prevents enumeration)
+  - `/share` posts to `TELEGRAM_COMMUNITY_CHANNEL` with InlineKeyboardMarkup for upvote/flag callbacks (handled in S10)
+  - `/settings` uses `InlineKeyboardMarkup` with `callback_data="lang:auto|en|zh"` — S10 handles the callback
+  - `/stats` uses `count="exact"` parameter in supabase-py select — may fall back to `len(result.data)` if count is None
+  - `context.user_data["awaiting_deal"]` and `context.user_data["awaiting_photo"]` flags set here, consumed in S10 message_handler
+---
+
 ## 2026-03-30 - S08
 - Implemented rate_limiter.py (check_rate_limit), router.py (route_update, get_user_language), and stubs for commands.py and message_handler.py
 - Files changed: src/grocery_bot/telegram/rate_limiter.py, router.py, commands.py, message_handler.py
