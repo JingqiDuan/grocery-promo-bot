@@ -1,0 +1,6 @@
+# Ralph Progress Log
+Started: 2026-03-30
+---
+
+## Codebase Patterns
+(will be populated by Ralph as it learns the codebase)

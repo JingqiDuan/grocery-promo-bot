@@ -1,0 +1,103 @@
+{
+  "branchName": "ralph/grocery-promo-bot",
+  "projectName": "Grocery Promo Bot",
+  "description": "Bilingual Telegram bot for Chinese-Australian grocery shoppers to track and share supermarket promotions.",
+  "stories": [
+    {
+      "id": "S01",
+      "title": "Project scaffold — pyproject.toml, directory structure, config, .gitignore",
+      "description": "Create the full project directory structure as defined in plan.md. Create pyproject.toml with all dependencies (anthropic>=0.40, python-telegram-bot>=21, supabase>=2.0, apscheduler>=3.10, pydantic-settings>=2.0, python-dotenv, httpx, beautifulsoup4, playwright, pytest, pytest-asyncio, mypy). Create src/grocery_bot/__init__.py and all __init__.py placeholders for every subpackage (handlers, telegram, claude, database, scrapers, reminders, i18n). Create src/grocery_bot/config.py with a pydantic-settings Settings class covering: ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_ID (int), TELEGRAM_COMMUNITY_CHANNEL (str), SUPABASE_URL, SUPABASE_KEY, CRON_SECRET, DAILY_MSG_LIMIT (int, default 30), FLAG_THRESHOLD (int, default 3), ASIAN_GROCER_URLS (str, default '[]'). Create .env.example listing all variables. Create .gitignore covering Python, .env, terraform state, __pycache__, .DS_Store. Create tests/__init__.py and tests/conftest.py as empty stubs.",
+      "passes": false
+    },
+    {
+      "id": "S02",
+      "title": "Supabase schema SQL + database client singleton",
+      "description": "Create schema/001_initial.sql with the full PostgreSQL schema from plan.md: tables users, user_promotions (with index on user_id+expiry_date), community_promotions (with index on expiry_date), community_flags (with UNIQUE constraint on promotion_id+user_id), invite_codes, scraper_runs. Create src/grocery_bot/database/client.py with a get_supabase() function that returns a cached Supabase client singleton using SUPABASE_URL and SUPABASE_KEY from Settings. Use supabase-py AsyncClient if available, else sync Client. Create src/grocery_bot/database/models.py with Pydantic BaseModel classes for: UserRow, UserPromotion, CommunityPromotion, CommunityFlag, InviteCode, ScraperRun. All date fields use datetime.date or datetime.datetime. All optional fields use Optional[T] = None.",
+      "passes": false
+    },
+    {
+      "id": "S03",
+      "title": "Database CRUD — users, promotions, community, flags",
+      "description": "Implement all database CRUD modules. src/grocery_bot/database/users.py: get_user(telegram_id), create_user(telegram_id, username, invite_code=None), update_user_status(telegram_id, status), increment_msg_count(telegram_id) -> bool (returns False if over DAILY_MSG_LIMIT), reset_daily_count_if_needed(telegram_id), update_user_language(telegram_id, language), validate_invite_code(code) -> bool (checks uses_remaining > 0 or == -1 and not expired, decrements uses_remaining), create_invite_code(code, created_by, uses_remaining=1, expires_at=None). src/grocery_bot/database/promotions.py: insert_promotion(user_id, promo: UserPromotion) -> int, get_user_promotions(user_id, filters: dict) -> list[UserPromotion], update_promotion_status(id, status), get_expiring_promotions(hours: int) -> list[UserPromotion], set_reminder_sent(id, bitmask), mark_expired_promotions(). src/grocery_bot/database/community.py: share_promotion(promo_id, shared_by) -> int, get_community_promotions(filters: dict) -> list[CommunityPromotion], update_telegram_msg_id(community_id, msg_id), remove_community_promotion(id), upsert_scraped_deals(deals: list[dict], scraper_name: str). src/grocery_bot/database/flags.py: flag_promotion(promotion_id, user_id, reason) -> int (returns new flag_count, raises if already flagged), get_flag_count(promotion_id) -> int.",
+      "passes": false
+    },
+    {
+      "id": "S04",
+      "title": "Claude tool definitions and tool handler dispatcher",
+      "description": "Implement src/grocery_bot/claude/tools.py: define TOOLS as a list of 6 tool dicts matching the schemas in plan.md exactly: add_promotion, search_promotions, update_promotion_status, get_expiring_soon, get_summary_stats, search_community_promotions. Implement src/grocery_bot/claude/tool_handlers.py: async function handle_tool_call(tool_name: str, tool_input: dict, user_id: int) -> dict that dispatches to per-tool async handler functions. Each handler calls the relevant database module and returns a JSON-serialisable dict. For add_promotion: parse expiry_date string to date, call insert_promotion, return {id, store_name, item_name, expiry_date}. For search_promotions and search_community_promotions: build filters dict from tool_input, call relevant DB function, return list of dicts. For update_promotion_status: call update_promotion_status, return {success: true}. For get_expiring_soon: call get_expiring_promotions, return list. For get_summary_stats: query counts grouped by store and status, return summary dict.",
+      "passes": false
+    },
+    {
+      "id": "S05",
+      "title": "Claude chat client with agentic tool loop",
+      "description": "Implement src/grocery_bot/claude/client.py. Create GroceryBotClient class with: __init__(self) creating an anthropic.AsyncAnthropic() client. async chat(user_id: int, message: str, language: str = 'auto') -> str method that: (1) builds system prompt from plan.md template injecting today's date and language setting, (2) maintains a per-user rolling message history of last 20 turns stored in a module-level dict keyed by user_id, (3) calls client.messages.create with model='claude-opus-4-6', max_tokens=4096, tools=TOOLS, messages=history, (4) implements the tool use loop: if stop_reason=='tool_use', extract all tool_use blocks, call handle_tool_call for each, append assistant message and tool_result user message to history, call API again, (5) extracts and returns final text response, (6) appends assistant response to history. Use adaptive thinking: thinking={'type': 'adaptive'}. Handle anthropic.APIError gracefully, returning a friendly error message in the user's language.",
+      "passes": false
+    },
+    {
+      "id": "S06",
+      "title": "Claude vision — extract deals from flyer photo",
+      "description": "Implement src/grocery_bot/claude/vision.py. Create async function extract_deals_from_photo(image_bytes: bytes, language: str = 'auto') -> list[dict]. The function: (1) base64-encodes image_bytes, (2) calls claude-opus-4-6 with a vision message containing the image and a prompt asking Claude to extract all grocery deals visible in the flyer/receipt as a JSON array — each item with fields: store_name, item_name, description, discount_type, discount_value, original_price, sale_price, unit_quantity, member_card_req, stock_limited, expiry_date (ISO 8601 or null if not visible), notes. The prompt should be in both English and Chinese. (3) Parses the JSON from Claude's response (handle markdown code fences). (4) Returns the list of deal dicts (empty list on parse error). Also create format_deals_for_selection(deals: list[dict], language: str) -> str that returns a numbered Telegram-formatted string of the extracted deals for the user to select from (bilingual).",
+      "passes": false
+    },
+    {
+      "id": "S07",
+      "title": "i18n string constants — English and Chinese",
+      "description": "Implement the i18n module. src/grocery_bot/i18n/detector.py: function detect_language(text: str) -> str that returns 'zh' if the text contains Chinese characters (Unicode range \\u4e00-\\u9fff), else 'en'. src/grocery_bot/i18n/en.py: English string constants as a dict or module-level constants covering: WELCOME_NEW, WELCOME_BACK, PENDING_ACCESS, BANNED, INVALID_CODE, CODE_ACCEPTED, REQUEST_SENT, HELP_TEXT, RATE_LIMITED, PHOTO_PROMPT, PHOTO_SELECT_PROMPT, NO_DEALS_FOUND, DEAL_ADDED, DEAL_MARKED_USED, REMINDER_24H, REMINDER_1H, SHARE_POSTED, FLAG_RECORDED, FLAG_REMOVED, SCRAPER_UNAVAILABLE, SETTINGS_UPDATED, ACCESS_APPROVED, ERROR_GENERIC. src/grocery_bot/i18n/zh.py: Same keys in Simplified Chinese. src/grocery_bot/i18n/__init__.py: get_string(key: str, language: str) -> str function that returns from en or zh dict based on language (defaults to en for unknown keys).",
+      "passes": false
+    },
+    {
+      "id": "S08",
+      "title": "Telegram rate limiter and user session helpers",
+      "description": "Implement src/grocery_bot/telegram/rate_limiter.py: async check_rate_limit(telegram_id: int) -> bool — returns True if user is within limit, False if exceeded. Calls database/users.py increment_msg_count which handles the 24h reset logic. Admin ID (from Settings) is always allowed. Implement src/grocery_bot/telegram/router.py: async route_update(update: telegram.Update, context: telegram.ext.ContextTypes.DEFAULT_TYPE) -> None. This is the single entry point for all Telegram updates. It: (1) extracts user telegram_id and username, (2) checks user status via get_user — if not found, creates pending user and shows WELCOME_NEW with invite code prompt, if pending shows PENDING_ACCESS, if banned silently returns, (3) for active users, checks rate limit, (4) routes to commands.py if update.message.text starts with '/', to message_handler.py otherwise. Also implement a get_user_language(telegram_id: int) -> str helper.",
+      "passes": false
+    },
+    {
+      "id": "S09",
+      "title": "Telegram command handlers",
+      "description": "Implement src/grocery_bot/telegram/commands.py with async handlers for all commands. Each handler has signature (update, context). /start: handled by router (already covered in S08). /help: reply with HELP_TEXT in user's language. /list: call search_promotions tool handler with status='active', format as a Telegram message with emoji (🛒 store, 💰 price, 📅 expiry, 🏷 member card if required, ⚡ stock limited if true), reply with results or 'no active deals' message. /expiring: call get_expiring_soon with days=3, format same way. /add: reply with a prompt asking user to describe the deal in natural language; the next free-text message will be handled by message_handler. Set a user_data flag 'awaiting_deal' = True. /photo: reply with PHOTO_PROMPT, set user_data flag 'awaiting_photo' = True. /share <id>: call share_promotion, post formatted deal to TELEGRAM_COMMUNITY_CHANNEL with inline keyboard (👍 Upvote | 🚩 Flag), store msg_id. /community: call search_community_promotions with no filters, format and reply. /settings: show current language setting and reminder hours, provide inline keyboard to change language (Auto/English/中文). /approve <user_id> (admin only): call update_user_status to 'active', notify the approved user. /gencode [n] (admin only): generate a random 8-char code, insert into invite_codes with uses_remaining=n (default 1), reply with the code. /stats (admin only): query counts of users by status, total promotions, community deals, reply formatted.",
+      "passes": false
+    },
+    {
+      "id": "S10",
+      "title": "Telegram message handler — free text and photo",
+      "description": "Implement src/grocery_bot/telegram/message_handler.py. async handle_message(update, context): (1) If user_data has 'awaiting_photo'=True and update.message.photo exists: download highest-res photo bytes via update.message.photo[-1].get_file(), call vision.extract_deals_from_photo(), if empty reply 'no deals found', else reply with format_deals_for_selection() output and set user_data['pending_photo_deals'] = deals, set user_data['awaiting_photo_selection'] = True. (2) If user_data has 'awaiting_photo_selection'=True: parse user's reply as space-separated numbers or 'all'/'全部', save selected deals via insert_promotion for each, reply with confirmation of how many saved, clear user_data flags. (3) If user_data has 'awaiting_deal'=True or no special state (free text): pass message to GroceryBotClient.chat(user_id, text, language), reply with Claude's response, clear 'awaiting_deal' flag. Handle inline keyboard callbacks for 👍 upvote (increment upvote_count) and 🚩 flag (call flag_promotion, if flag_count >= FLAG_THRESHOLD: remove community post, edit channel message to show flagged warning, DM admin).",
+      "passes": false
+    },
+    {
+      "id": "S11",
+      "title": "Lambda bot handler entrypoint",
+      "description": "Implement src/grocery_bot/handlers/bot_handler.py as the AWS Lambda handler. def handler(event, context): (1) Parse the Telegram webhook JSON from event['body'] (handle base64-encoded body if isBase64Encoded=True). (2) Create a telegram.Bot instance with TELEGRAM_BOT_TOKEN. (3) Build a telegram.Update object from the parsed JSON. (4) Create a minimal application context and call router.route_update(update, context). (5) Return {'statusCode': 200, 'body': 'ok'}. Handle exceptions: on any unhandled exception, log to CloudWatch and return 200 (Telegram requires 200 or it retries endlessly). Use asyncio.run() to run the async handler in the sync Lambda context. Also create src/grocery_bot/handlers/__init__.py.",
+      "passes": false
+    },
+    {
+      "id": "S12",
+      "title": "Reminder Lambda handler",
+      "description": "Implement src/grocery_bot/reminders/checker.py: async function check_and_send_reminders() that: (1) calls get_expiring_promotions(hours=24) from database/promotions.py, (2) for each promotion, checks reminder_sent bitmask — if hours_until_expiry <= 1 and not (bitmask & 2): send REMINDER_1H Telegram message to user, set bitmask |= 2; elif hours_until_expiry <= 24 and not (bitmask & 1): send REMINDER_24H message, set bitmask |= 1. (3) calls mark_expired_promotions(). Format reminder messages using i18n strings with deal details (store, item, price, expiry). Implement src/grocery_bot/handlers/reminder_handler.py: def handler(event, context) that validates CRON_SECRET from query string parameters, calls asyncio.run(check_and_send_reminders()), returns 200. Return 403 if secret missing or wrong.",
+      "passes": false
+    },
+    {
+      "id": "S13",
+      "title": "Coles weekly specials scraper",
+      "description": "Implement src/grocery_bot/scrapers/base.py: abstract BaseScraper class with abstract method async fetch_deals(self) -> list[dict], and concrete async run(self) -> dict method that calls fetch_deals(), calls upsert_scraped_deals() from database/community.py, logs to scraper_runs table (success/failed), and on exception: logs failure to scraper_runs, sends admin DM via Telegram bot with error details, returns {status: 'failed', error: str}. Implement src/grocery_bot/scrapers/coles.py: ColesScaler(BaseScraper) with name='coles', store_name='Coles'. fetch_deals() uses httpx.AsyncClient to GET https://www.coles.com.au/on-special, parses the HTML with BeautifulSoup to extract product name, price, was-price, and end date from the weekly specials listing. Map to the community_promotions schema fields. If the page requires JS rendering (detect by checking if main content is empty), fall back to a note in the scraper_run error_message (do not attempt playwright in Lambda — note it as a known limitation). Implement src/grocery_bot/handlers/scraper_handler.py: def handler(event, context) that validates CRON_SECRET, instantiates ColesScaler, calls asyncio.run(scraper.run()), returns 200.",
+      "passes": false
+    },
+    {
+      "id": "S14",
+      "title": "Terraform infrastructure — Lambda, API Gateway, IAM",
+      "description": "Create the full Terraform configuration in the terraform/ directory. terraform/variables.tf: declare variables for aws_region (default ap-southeast-2), lambda_runtime (default python3.11), anthropic_api_key, telegram_bot_token, telegram_admin_id, telegram_community_channel, supabase_url, supabase_key, cron_secret. terraform/main.tf: provider 'aws' with region var.aws_region. Use archive_file data sources to zip src/ + pyproject.toml for Lambda deployment. terraform/iam.tf: aws_iam_role 'lambda_exec' with assume_role_policy for lambda.amazonaws.com, attach AWSLambdaBasicExecutionRole. terraform/lambda.tf: three aws_lambda_function resources — bot_handler (handler=grocery_bot.handlers.bot_handler.handler, timeout=30), reminder_handler (handler=grocery_bot.handlers.reminder_handler.handler, timeout=60), scraper_handler (handler=grocery_bot.handlers.scraper_handler.handler, timeout=300). Each gets all env vars as environment.variables. terraform/api_gateway.tf: aws_apigatewayv2_api (HTTP API), routes POST /webhook → bot_handler, GET /remind → reminder_handler, GET /scrape → scraper_handler. aws_apigatewayv2_stage with auto_deploy=true. terraform/outputs.tf: output webhook_url, remind_url, scrape_url. terraform/terraform.tfvars.example: list all variable names with placeholder values. Add terraform/.gitignore to exclude .terraform/, *.tfstate, *.tfstate.backup, terraform.tfvars.",
+      "passes": false
+    },
+    {
+      "id": "S15",
+      "title": "Test suite — database, tools, vision, reminders",
+      "description": "Implement the test suite. tests/conftest.py: pytest fixtures — mock_supabase (MagicMock for supabase client), mock_anthropic (MagicMock for anthropic AsyncAnthropic), mock_telegram_bot (MagicMock), settings_override (monkeypatched Settings with test values). tests/test_database_models.py: test Pydantic model validation for UserPromotion and CommunityPromotion — valid data, missing required fields, invalid status enum. tests/test_tool_handlers.py: test handle_tool_call dispatches correctly for each of the 6 tools with mocked database functions; test add_promotion parses ISO date correctly; test search_promotions passes filters to DB. tests/test_vision.py: test extract_deals_from_photo with a mocked Anthropic response returning a JSON array; test format_deals_for_selection outputs numbered list with correct bilingual format. tests/test_rate_limiter.py: test check_rate_limit returns True under limit and False at limit; test admin ID is always allowed. tests/test_reminders.py: test check_and_send_reminders sends correct messages for 24h and 1h windows using bitmask; test already-sent reminders are not re-sent; test mark_expired_promotions updates status.",
+      "passes": false
+    },
+    {
+      "id": "S16",
+      "title": "README.md and README.zh.md with setup guide",
+      "description": "Write comprehensive README.md in English covering: project description (bilingual Telegram bot for Chinese-Australian grocery shoppers), feature list with emoji bullets, prerequisites (Python 3.11+, AWS account, Supabase account, Anthropic API key, Telegram bot token from @BotFather), installation steps (git clone, python -m venv .venv, pip install -e ., cp .env.example .env), .env configuration guide explaining each variable, Supabase setup (create project, run schema/001_initial.sql), Telegram bot setup (BotFather steps, set webhook URL after deploy), cron-job.org setup (create two jobs: hourly GET /remind?secret=X and Wednesday 08:00 AEST GET /scrape?secret=X), Terraform deploy steps (terraform init, terraform plan, terraform apply), bot commands reference table, sample conversation transcript showing Chinese and English interactions, community channel setup, moderation system explanation (upvote/flag, auto-remove at 3 flags), architecture diagram in ASCII art, contributing guide. Write README.zh.md as a Simplified Chinese translation of the same content.",
+      "passes": false
+    }
+  ]
+}
