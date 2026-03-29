@@ -73,13 +73,13 @@
       "id": "S12",
       "title": "Reminder Lambda handler",
       "description": "Implement src/grocery_bot/reminders/checker.py: async function check_and_send_reminders() that: (1) calls get_expiring_promotions(hours=24) from database/promotions.py, (2) for each promotion, checks reminder_sent bitmask — if hours_until_expiry <= 1 and not (bitmask & 2): send REMINDER_1H Telegram message to user, set bitmask |= 2; elif hours_until_expiry <= 24 and not (bitmask & 1): send REMINDER_24H message, set bitmask |= 1. (3) calls mark_expired_promotions(). Format reminder messages using i18n strings with deal details (store, item, price, expiry). Implement src/grocery_bot/handlers/reminder_handler.py: def handler(event, context) that validates CRON_SECRET from query string parameters, calls asyncio.run(check_and_send_reminders()), returns 200. Return 403 if secret missing or wrong.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S13",
       "title": "Coles weekly specials scraper",
       "description": "Implement src/grocery_bot/scrapers/base.py: abstract BaseScraper class with abstract method async fetch_deals(self) -> list[dict], and concrete async run(self) -> dict method that calls fetch_deals(), calls upsert_scraped_deals() from database/community.py, logs to scraper_runs table (success/failed), and on exception: logs failure to scraper_runs, sends admin DM via Telegram bot with error details, returns {status: 'failed', error: str}. Implement src/grocery_bot/scrapers/coles.py: ColesScaler(BaseScraper) with name='coles', store_name='Coles'. fetch_deals() uses httpx.AsyncClient to GET https://www.coles.com.au/on-special, parses the HTML with BeautifulSoup to extract product name, price, was-price, and end date from the weekly specials listing. Map to the community_promotions schema fields. If the page requires JS rendering (detect by checking if main content is empty), fall back to a note in the scraper_run error_message (do not attempt playwright in Lambda — note it as a known limitation). Implement src/grocery_bot/handlers/scraper_handler.py: def handler(event, context) that validates CRON_SECRET, instantiates ColesScaler, calls asyncio.run(scraper.run()), returns 200.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S14",

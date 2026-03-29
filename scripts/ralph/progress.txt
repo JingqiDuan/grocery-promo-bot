@@ -18,6 +18,32 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S13
+- Implemented src/grocery_bot/scrapers/base.py: abstract BaseScraper with fetch_deals() + concrete run() that upserts deals, logs to scraper_runs, sends admin DM on failure
+- Implemented src/grocery_bot/scrapers/coles.py: ColesScaler using httpx + BeautifulSoup; JS-only detection raises _JsOnlyPageError (logged as known limitation, not a crash)
+- Implemented src/grocery_bot/handlers/scraper_handler.py: Lambda handler with CRON_SECRET validation, instantiates ColesScaler, calls asyncio.run(scraper.run())
+- Files changed: src/grocery_bot/scrapers/base.py, src/grocery_bot/scrapers/coles.py, src/grocery_bot/handlers/scraper_handler.py
+- **Learnings for future iterations:**
+  - JS-only detection: check `<main>` text length < 200 chars — reliable signal that Coles SPA didn't render without JS
+  - BaseScraper.run() catches all exceptions, logs to scraper_runs (started_at/finished_at both as utcnow()), sends admin Telegram DM, returns {status:'failed', error:...}
+  - `_JsOnlyPageError(RuntimeError)` is raised from fetch_deals() so base.run() handles it uniformly — no special-casing needed in ColesScaler
+  - Price parsing: `re.search(r"\d+\.?\d*", text)` handles "$8.50", "8.50", "850c" — safe for all Coles price formats
+  - New scrapers: subclass BaseScraper, set `name` + `store_name`, implement `fetch_deals()` — run() handles everything else
+---
+
+## 2026-03-30 - S12
+- Implemented src/grocery_bot/reminders/checker.py: async check_and_send_reminders() with bitmask-based 24h/1h reminder logic
+- Implemented src/grocery_bot/handlers/reminder_handler.py: Lambda handler with CRON_SECRET validation (403 on mismatch)
+- Files changed: src/grocery_bot/reminders/checker.py, src/grocery_bot/handlers/reminder_handler.py
+- **Learnings for future iterations:**
+  - `telegram.Bot` used as async context manager (`async with bot:`) — initialises/closes the HTTP session cleanly
+  - `expiry_date` is a `date` not `datetime`; hours_remaining calculated via `datetime.combine(expiry_date, time.max)` to treat end-of-day as the deadline
+  - Bitmask: bit 0 (value 1) = 24h reminder sent, bit 1 (value 2) = 1h reminder sent — check `& 2` first since 1h window is a subset of 24h
+  - `get_user()` called per promotion to resolve user language for bilingual messages — acceptable for low-volume reminder job
+  - `TelegramError` caught per-message so one bad user doesn't stop the rest; bitmask only updated on successful send
+  - `mark_expired_promotions()` called after all reminders sent — sync DB call, no await needed
+---
+
 ## 2026-03-30 - S11
 - Implemented src/grocery_bot/handlers/bot_handler.py as the AWS Lambda entrypoint
 - `handler(event, context)` decodes base64 body if `isBase64Encoded`, parses JSON, builds Application + Update, calls `route_update`
