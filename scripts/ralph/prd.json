@@ -37,7 +37,7 @@
       "id": "S06",
       "title": "Claude vision — extract deals from flyer photo",
       "description": "Implement src/grocery_bot/claude/vision.py. Create async function extract_deals_from_photo(image_bytes: bytes, language: str = 'auto') -> list[dict]. The function: (1) base64-encodes image_bytes, (2) calls claude-opus-4-6 with a vision message containing the image and a prompt asking Claude to extract all grocery deals visible in the flyer/receipt as a JSON array — each item with fields: store_name, item_name, description, discount_type, discount_value, original_price, sale_price, unit_quantity, member_card_req, stock_limited, expiry_date (ISO 8601 or null if not visible), notes. The prompt should be in both English and Chinese. (3) Parses the JSON from Claude's response (handle markdown code fences). (4) Returns the list of deal dicts (empty list on parse error). Also create format_deals_for_selection(deals: list[dict], language: str) -> str that returns a numbered Telegram-formatted string of the extracted deals for the user to select from (bilingual).",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S07",

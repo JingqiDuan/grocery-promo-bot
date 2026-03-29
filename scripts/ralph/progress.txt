@@ -18,6 +18,17 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S06
+- Implemented Claude vision module for extracting grocery deals from flyer/receipt photos
+- Files changed: src/grocery_bot/claude/vision.py
+- **Learnings for future iterations:**
+  - `extract_deals_from_photo` uses base64-encoded image sent as `image` content block to claude-opus-4-6 (no tools needed — pure vision + JSON prompt)
+  - `_detect_media_type()` checks magic bytes (PNG: `\x89PNG`, GIF: `GIF`, WebP: `RIFF...WEBP`), defaults to `image/jpeg`
+  - JSON parsing strips markdown code fences with regex ```` ```(?:json)?\s*([\s\S]*?)``` ```` then searches for `\[[\s\S]*\]`
+  - `format_deals_for_selection` returns Telegram-ready markdown with numbered entries; bilingual headers/badges based on `language` arg
+  - `_format_price` handles sale_price, original_price, percentage/fixed discount_type — builds human-readable price string
+---
+
 ## 2026-03-30 - S05
 - Implemented GroceryBotClient with async chat() and agentic tool-use loop
 - Files changed: src/grocery_bot/claude/client.py
