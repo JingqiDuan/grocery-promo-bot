@@ -61,7 +61,7 @@
       "id": "S10",
       "title": "Telegram message handler — free text and photo",
       "description": "Implement src/grocery_bot/telegram/message_handler.py. async handle_message(update, context): (1) If user_data has 'awaiting_photo'=True and update.message.photo exists: download highest-res photo bytes via update.message.photo[-1].get_file(), call vision.extract_deals_from_photo(), if empty reply 'no deals found', else reply with format_deals_for_selection() output and set user_data['pending_photo_deals'] = deals, set user_data['awaiting_photo_selection'] = True. (2) If user_data has 'awaiting_photo_selection'=True: parse user's reply as space-separated numbers or 'all'/'全部', save selected deals via insert_promotion for each, reply with confirmation of how many saved, clear user_data flags. (3) If user_data has 'awaiting_deal'=True or no special state (free text): pass message to GroceryBotClient.chat(user_id, text, language), reply with Claude's response, clear 'awaiting_deal' flag. Handle inline keyboard callbacks for 👍 upvote (increment upvote_count) and 🚩 flag (call flag_promotion, if flag_count >= FLAG_THRESHOLD: remove community post, edit channel message to show flagged warning, DM admin).",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S11",

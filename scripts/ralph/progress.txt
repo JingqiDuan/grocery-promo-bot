@@ -18,6 +18,20 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S10
+- Implemented full message_handler.py: handle_message (photo upload, photo selection, free text), handle_callback_query (upvote, flag, language settings)
+- Updated router.py to import and route callback queries to handle_callback_query
+- Files changed: src/grocery_bot/telegram/message_handler.py, src/grocery_bot/telegram/router.py
+- **Learnings for future iterations:**
+  - `handle_callback_query` is called from router before access gate — inline keyboards work even for non-active state flows
+  - `_handle_photo_upload` pops `awaiting_photo` flag immediately to prevent re-entering on retry; sets `awaiting_photo_selection` + `pending_photo_deals` for next step
+  - Photo selection parses space-separated integers (1-indexed) or "all"/"全部" — gracefully skips invalid tokens
+  - `_deal_dict_to_user_promotion` converts vision dict to UserPromotion, handles missing/malformed expiry_date with try/except
+  - `_handle_flag` fetches telegram_msg_id before calling remove_community_promotion (delete loses the data)
+  - Upvote is a read-then-increment pattern (no atomic increment in supabase-py) — race condition acceptable for this use case
+  - `query.edit_message_reply_markup(reply_markup=None)` removes inline keyboard after lang setting — wrapped in try/except since message may be too old to edit
+---
+
 ## 2026-03-30 - S09
 - Implemented all Telegram command handlers in commands.py: /help, /list, /expiring, /add, /photo, /share, /community, /settings, /approve, /gencode, /stats
 - Files changed: src/grocery_bot/telegram/commands.py
