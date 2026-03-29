@@ -25,7 +25,7 @@
       "id": "S04",
       "title": "Claude tool definitions and tool handler dispatcher",
       "description": "Implement src/grocery_bot/claude/tools.py: define TOOLS as a list of 6 tool dicts matching the schemas in plan.md exactly: add_promotion, search_promotions, update_promotion_status, get_expiring_soon, get_summary_stats, search_community_promotions. Implement src/grocery_bot/claude/tool_handlers.py: async function handle_tool_call(tool_name: str, tool_input: dict, user_id: int) -> dict that dispatches to per-tool async handler functions. Each handler calls the relevant database module and returns a JSON-serialisable dict. For add_promotion: parse expiry_date string to date, call insert_promotion, return {id, store_name, item_name, expiry_date}. For search_promotions and search_community_promotions: build filters dict from tool_input, call relevant DB function, return list of dicts. For update_promotion_status: call update_promotion_status, return {success: true}. For get_expiring_soon: call get_expiring_promotions, return list. For get_summary_stats: query counts grouped by store and status, return summary dict.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S05",

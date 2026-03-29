@@ -3,6 +3,9 @@ Started: 2026-03-30
 ---
 
 ## Codebase Patterns
+- `handle_tool_call()` in tool_handlers.py is the single dispatcher — add new tools by registering in the `handlers` dict
+- `get_summary_stats` aggregates in Python (no GROUP BY in supabase-py) — fetches all rows and counts with a dict
+- `get_expiring_soon` filters by user_id in Python after DB query (DB query returns all users' expiring deals)
 - `flags.py` raises `AlreadyFlaggedError` (custom exception) when duplicate flag detected — callers should catch this
 - `upsert_scraped_deals()` uses Supabase `upsert` with `on_conflict="store_name,item_name,expiry_date"` for deduplication
 - `increment_msg_count()` handles 24h reset inline by comparing `last_msg_date` to today — no separate cron needed
@@ -11,6 +14,16 @@ Started: 2026-03-30
 - All subpackages under `src/grocery_bot/` have `__init__.py` placeholders; fill them in per story
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
+
+## 2026-03-30 - S04
+- Implemented Claude tool definitions (6 tools) and async tool handler dispatcher
+- Files changed: src/grocery_bot/claude/tools.py, src/grocery_bot/claude/tool_handlers.py
+- **Learnings for future iterations:**
+  - `handle_tool_call()` uses a plain `handlers` dict for dispatch — easy to extend
+  - `get_summary_stats` must aggregate in Python since supabase-py has no GROUP BY support
+  - `get_expiring_soon` filters to the calling user's promos in Python (DB returns all users)
+  - `expiry_date` string from Claude is parsed with `datetime.date.fromisoformat()` — graceful fallback to None on ValueError
+---
 
 ## 2026-03-30 - S03
 - Implemented database CRUD: users.py, promotions.py, community.py, flags.py
