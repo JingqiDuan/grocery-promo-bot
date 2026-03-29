@@ -3,10 +3,24 @@ Started: 2026-03-30
 ---
 
 ## Codebase Patterns
+- `flags.py` raises `AlreadyFlaggedError` (custom exception) when duplicate flag detected — callers should catch this
+- `upsert_scraped_deals()` uses Supabase `upsert` with `on_conflict="store_name,item_name,expiry_date"` for deduplication
+- `increment_msg_count()` handles 24h reset inline by comparing `last_msg_date` to today — no separate cron needed
+- `validate_invite_code()` handles unlimited codes (`uses_remaining == -1`) as a special case — never decrements them
 - `src/grocery_bot/config.py` exports a `settings` singleton — import from there, never re-instantiate Settings
 - All subpackages under `src/grocery_bot/` have `__init__.py` placeholders; fill them in per story
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
+
+## 2026-03-30 - S03
+- Implemented database CRUD: users.py, promotions.py, community.py, flags.py
+- Files changed: src/grocery_bot/database/{users,promotions,community,flags}.py
+- **Learnings for future iterations:**
+  - `AlreadyFlaggedError` custom exception in flags.py — import from there for flag deduplication
+  - `increment_msg_count` handles date-based reset inline; no separate scheduled job needed
+  - supabase-py upsert with `on_conflict=` requires the column(s) to have a UNIQUE constraint in the DB schema
+  - `maybe_single()` returns None in `.data` when row not found (vs `.single()` which raises)
+---
 
 ## 2026-03-30 - S02
 - Implemented Supabase schema SQL + database client singleton

@@ -19,7 +19,7 @@
       "id": "S03",
       "title": "Database CRUD — users, promotions, community, flags",
       "description": "Implement all database CRUD modules. src/grocery_bot/database/users.py: get_user(telegram_id), create_user(telegram_id, username, invite_code=None), update_user_status(telegram_id, status), increment_msg_count(telegram_id) -> bool (returns False if over DAILY_MSG_LIMIT), reset_daily_count_if_needed(telegram_id), update_user_language(telegram_id, language), validate_invite_code(code) -> bool (checks uses_remaining > 0 or == -1 and not expired, decrements uses_remaining), create_invite_code(code, created_by, uses_remaining=1, expires_at=None). src/grocery_bot/database/promotions.py: insert_promotion(user_id, promo: UserPromotion) -> int, get_user_promotions(user_id, filters: dict) -> list[UserPromotion], update_promotion_status(id, status), get_expiring_promotions(hours: int) -> list[UserPromotion], set_reminder_sent(id, bitmask), mark_expired_promotions(). src/grocery_bot/database/community.py: share_promotion(promo_id, shared_by) -> int, get_community_promotions(filters: dict) -> list[CommunityPromotion], update_telegram_msg_id(community_id, msg_id), remove_community_promotion(id), upsert_scraped_deals(deals: list[dict], scraper_name: str). src/grocery_bot/database/flags.py: flag_promotion(promotion_id, user_id, reason) -> int (returns new flag_count, raises if already flagged), get_flag_count(promotion_id) -> int.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S04",
