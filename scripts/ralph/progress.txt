@@ -18,6 +18,25 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S14
+- Created terraform/ directory with full AWS infrastructure configuration
+- terraform/variables.tf: 9 variables (aws_region, lambda_runtime, anthropic_api_key, telegram_bot_token, telegram_admin_id, telegram_community_channel, supabase_url, supabase_key, cron_secret)
+- terraform/main.tf: AWS provider + archive_file data sources to zip src/ for Lambda package
+- terraform/iam.tf: aws_iam_role lambda_exec + AWSLambdaBasicExecutionRole attachment
+- terraform/lambda.tf: 3 Lambda functions (bot_handler/30s, reminder_handler/60s, scraper_handler/300s) + API Gateway invoke permissions
+- terraform/api_gateway.tf: HTTP API, $default stage (auto_deploy=true), 3 integrations + routes (POST /webhook, GET /remind, GET /scrape)
+- terraform/outputs.tf: webhook_url, remind_url, scrape_url
+- terraform/terraform.tfvars.example: placeholder values for all variables
+- terraform/.gitignore: excludes .terraform/, *.tfstate, *.tfstate.backup, terraform.tfvars, .build/
+- Files changed: terraform/{variables.tf, main.tf, iam.tf, lambda.tf, api_gateway.tf, outputs.tf, terraform.tfvars.example, .gitignore}
+- **Learnings for future iterations:**
+  - `locals {}` block in lambda.tf deduplicates common_env_vars across 3 Lambda functions — avoids repetition
+  - `aws_apigatewayv2_integration` uses `payload_format_version = "2.0"` for HTTP API (v1.0 is for REST API)
+  - Lambda permissions need `source_arn = "${api.execution_arn}/*/*"` wildcard to allow all routes/stages
+  - `data "archive_file"` with `source_dir` zips an entire directory — use for the src/ package
+  - `terraform.tfvars` (the real values file) must be in .gitignore; only `terraform.tfvars.example` is committed
+---
+
 ## 2026-03-30 - S13
 - Implemented src/grocery_bot/scrapers/base.py: abstract BaseScraper with fetch_deals() + concrete run() that upserts deals, logs to scraper_runs, sends admin DM on failure
 - Implemented src/grocery_bot/scrapers/coles.py: ColesScaler using httpx + BeautifulSoup; JS-only detection raises _JsOnlyPageError (logged as known limitation, not a crash)

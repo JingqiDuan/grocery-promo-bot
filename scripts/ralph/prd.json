@@ -85,7 +85,7 @@
       "id": "S14",
       "title": "Terraform infrastructure — Lambda, API Gateway, IAM",
       "description": "Create the full Terraform configuration in the terraform/ directory. terraform/variables.tf: declare variables for aws_region (default ap-southeast-2), lambda_runtime (default python3.11), anthropic_api_key, telegram_bot_token, telegram_admin_id, telegram_community_channel, supabase_url, supabase_key, cron_secret. terraform/main.tf: provider 'aws' with region var.aws_region. Use archive_file data sources to zip src/ + pyproject.toml for Lambda deployment. terraform/iam.tf: aws_iam_role 'lambda_exec' with assume_role_policy for lambda.amazonaws.com, attach AWSLambdaBasicExecutionRole. terraform/lambda.tf: three aws_lambda_function resources — bot_handler (handler=grocery_bot.handlers.bot_handler.handler, timeout=30), reminder_handler (handler=grocery_bot.handlers.reminder_handler.handler, timeout=60), scraper_handler (handler=grocery_bot.handlers.scraper_handler.handler, timeout=300). Each gets all env vars as environment.variables. terraform/api_gateway.tf: aws_apigatewayv2_api (HTTP API), routes POST /webhook → bot_handler, GET /remind → reminder_handler, GET /scrape → scraper_handler. aws_apigatewayv2_stage with auto_deploy=true. terraform/outputs.tf: output webhook_url, remind_url, scrape_url. terraform/terraform.tfvars.example: list all variable names with placeholder values. Add terraform/.gitignore to exclude .terraform/, *.tfstate, *.tfstate.backup, terraform.tfvars.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S15",
