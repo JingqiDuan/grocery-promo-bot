@@ -11,7 +11,7 @@ from grocery_bot.database.users import (
 )
 from grocery_bot.i18n import get_string
 from grocery_bot.telegram.commands import handle_command
-from grocery_bot.telegram.message_handler import handle_message
+from grocery_bot.telegram.message_handler import handle_callback_query, handle_message
 from grocery_bot.telegram.rate_limiter import check_rate_limit
 
 
@@ -24,6 +24,11 @@ async def route_update(
     Handles access control, rate limiting, and dispatches to commands or
     message_handler based on message type.
     """
+    # Callback query (inline keyboard button press) — no access gate needed.
+    if update.callback_query and update.effective_user:
+        await handle_callback_query(update, context)
+        return
+
     if not update.message or not update.effective_user:
         return
 
