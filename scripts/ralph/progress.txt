@@ -18,6 +18,16 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S08
+- Implemented rate_limiter.py (check_rate_limit), router.py (route_update, get_user_language), and stubs for commands.py and message_handler.py
+- Files changed: src/grocery_bot/telegram/rate_limiter.py, router.py, commands.py, message_handler.py
+- **Learnings for future iterations:**
+  - `check_rate_limit` is async but delegates to sync `increment_msg_count` — no await needed for sync supabase-py calls
+  - `route_update` handles invite-code submission for pending users inline (checks non-command messages against `validate_invite_code`)
+  - Stub `commands.py` and `message_handler.py` created so router imports work cleanly; S09/S10 fill in the bodies
+  - `get_user_language` is a sync helper (no async needed) — just calls sync `get_user`
+---
+
 ## 2026-03-30 - S07
 - Implemented i18n module: detector.py, en.py, zh.py with all 23 required string constants
 - Files changed: src/grocery_bot/i18n/detector.py, src/grocery_bot/i18n/en.py, src/grocery_bot/i18n/zh.py

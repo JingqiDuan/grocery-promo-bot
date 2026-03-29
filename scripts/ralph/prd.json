@@ -49,7 +49,7 @@
       "id": "S08",
       "title": "Telegram rate limiter and user session helpers",
       "description": "Implement src/grocery_bot/telegram/rate_limiter.py: async check_rate_limit(telegram_id: int) -> bool — returns True if user is within limit, False if exceeded. Calls database/users.py increment_msg_count which handles the 24h reset logic. Admin ID (from Settings) is always allowed. Implement src/grocery_bot/telegram/router.py: async route_update(update: telegram.Update, context: telegram.ext.ContextTypes.DEFAULT_TYPE) -> None. This is the single entry point for all Telegram updates. It: (1) extracts user telegram_id and username, (2) checks user status via get_user — if not found, creates pending user and shows WELCOME_NEW with invite code prompt, if pending shows PENDING_ACCESS, if banned silently returns, (3) for active users, checks rate limit, (4) routes to commands.py if update.message.text starts with '/', to message_handler.py otherwise. Also implement a get_user_language(telegram_id: int) -> str helper.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S09",
