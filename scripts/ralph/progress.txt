@@ -3,4 +3,15 @@ Started: 2026-03-30
 ---
 
 ## Codebase Patterns
-(will be populated by Ralph as it learns the codebase)
+- `src/grocery_bot/config.py` exports a `settings` singleton — import from there, never re-instantiate Settings
+- All subpackages under `src/grocery_bot/` have `__init__.py` placeholders; fill them in per story
+- `tests/conftest.py` is the central fixtures file — add mocks there for shared use
+- pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
+
+## 2026-03-30 - S01
+- Implemented full project scaffold: pyproject.toml, directory structure, config.py, .env.example, .gitignore, tests stubs
+- Files changed: pyproject.toml, .env.example, .gitignore, src/grocery_bot/{__init__,config,handlers/__init__,telegram/__init__,claude/__init__,database/__init__,scrapers/__init__,reminders/__init__,i18n/__init__}.py, tests/{__init__,conftest}.py
+- **Learnings for future iterations:**
+  - pydantic-settings Settings uses `model_config = {"env_file": ".env", "extra": "ignore"}` pattern
+  - i18n `__init__.py` already wires up get_string() — future stories just need en.py/zh.py constants
+---

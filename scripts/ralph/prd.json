@@ -7,7 +7,7 @@
       "id": "S01",
       "title": "Project scaffold — pyproject.toml, directory structure, config, .gitignore",
       "description": "Create the full project directory structure as defined in plan.md. Create pyproject.toml with all dependencies (anthropic>=0.40, python-telegram-bot>=21, supabase>=2.0, apscheduler>=3.10, pydantic-settings>=2.0, python-dotenv, httpx, beautifulsoup4, playwright, pytest, pytest-asyncio, mypy). Create src/grocery_bot/__init__.py and all __init__.py placeholders for every subpackage (handlers, telegram, claude, database, scrapers, reminders, i18n). Create src/grocery_bot/config.py with a pydantic-settings Settings class covering: ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_ID (int), TELEGRAM_COMMUNITY_CHANNEL (str), SUPABASE_URL, SUPABASE_KEY, CRON_SECRET, DAILY_MSG_LIMIT (int, default 30), FLAG_THRESHOLD (int, default 3), ASIAN_GROCER_URLS (str, default '[]'). Create .env.example listing all variables. Create .gitignore covering Python, .env, terraform state, __pycache__, .DS_Store. Create tests/__init__.py and tests/conftest.py as empty stubs.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S02",
