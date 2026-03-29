@@ -18,6 +18,18 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S11
+- Implemented src/grocery_bot/handlers/bot_handler.py as the AWS Lambda entrypoint
+- `handler(event, context)` decodes base64 body if `isBase64Encoded`, parses JSON, builds Application + Update, calls `route_update`
+- Returns 200 for all requests (swallows exceptions to CloudWatch) — prevents infinite Telegram retries
+- Files changed: src/grocery_bot/handlers/bot_handler.py
+- **Learnings for future iterations:**
+  - `Application.builder().token(...).build()` is the clean way to get a minimal app+bot — no need for raw `telegram.Bot()`
+  - `ContextTypes.DEFAULT_TYPE(application=app, chat_id=..., user_id=...)` builds a real context without a full dispatcher setup
+  - `asyncio.run()` wraps the async `_process_update` — safe for Lambda's fresh process per invocation (no running loop conflict)
+  - All exceptions are caught at the top level and logged; re-raising would cause Telegram to retry and spam the queue
+---
+
 ## 2026-03-30 - S10
 - Implemented full message_handler.py: handle_message (photo upload, photo selection, free text), handle_callback_query (upvote, flag, language settings)
 - Updated router.py to import and route callback queries to handle_callback_query

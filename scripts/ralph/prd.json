@@ -67,7 +67,7 @@
       "id": "S11",
       "title": "Lambda bot handler entrypoint",
       "description": "Implement src/grocery_bot/handlers/bot_handler.py as the AWS Lambda handler. def handler(event, context): (1) Parse the Telegram webhook JSON from event['body'] (handle base64-encoded body if isBase64Encoded=True). (2) Create a telegram.Bot instance with TELEGRAM_BOT_TOKEN. (3) Build a telegram.Update object from the parsed JSON. (4) Create a minimal application context and call router.route_update(update, context). (5) Return {'statusCode': 200, 'body': 'ok'}. Handle exceptions: on any unhandled exception, log to CloudWatch and return 200 (Telegram requires 200 or it retries endlessly). Use asyncio.run() to run the async handler in the sync Lambda context. Also create src/grocery_bot/handlers/__init__.py.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S12",
