@@ -3,6 +3,9 @@ Started: 2026-03-30
 ---
 
 ## Codebase Patterns
+- `GroceryBotClient` is the single entry point for AI chat — instantiate once and reuse; history is stored in module-level `_history` dict keyed by user_id
+- Tool loop in `client.py`: append `response.content` (full ContentBlock list) as the assistant message, then append tool results as a `user` message with `type: tool_result` blocks — Anthropic SDK requires this exact shape
+- `thinking={'type': 'adaptive'}` passed to `messages.create` enables adaptive thinking on claude-opus-4-6
 - `handle_tool_call()` in tool_handlers.py is the single dispatcher — add new tools by registering in the `handlers` dict
 - `get_summary_stats` aggregates in Python (no GROUP BY in supabase-py) — fetches all rows and counts with a dict
 - `get_expiring_soon` filters by user_id in Python after DB query (DB query returns all users' expiring deals)
@@ -14,6 +17,16 @@ Started: 2026-03-30
 - All subpackages under `src/grocery_bot/` have `__init__.py` placeholders; fill them in per story
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
+
+## 2026-03-30 - S05
+- Implemented GroceryBotClient with async chat() and agentic tool-use loop
+- Files changed: src/grocery_bot/claude/client.py
+- **Learnings for future iterations:**
+  - History is a flat list of message dicts; tool use requires appending the full `response.content` (ContentBlock list) as the assistant turn, then a user turn with `tool_result` dicts
+  - `thinking={'type': 'adaptive'}` is passed directly to `messages.create` — no separate parameter
+  - History trimmed to last 20 turns (40 messages) after each chat call
+  - `anthropic.APIError` caught at the `chat()` level; bilingual error returned based on `language` arg
+---
 
 ## 2026-03-30 - S04
 - Implemented Claude tool definitions (6 tools) and async tool handler dispatcher

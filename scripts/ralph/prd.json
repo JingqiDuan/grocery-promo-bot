@@ -31,7 +31,7 @@
       "id": "S05",
       "title": "Claude chat client with agentic tool loop",
       "description": "Implement src/grocery_bot/claude/client.py. Create GroceryBotClient class with: __init__(self) creating an anthropic.AsyncAnthropic() client. async chat(user_id: int, message: str, language: str = 'auto') -> str method that: (1) builds system prompt from plan.md template injecting today's date and language setting, (2) maintains a per-user rolling message history of last 20 turns stored in a module-level dict keyed by user_id, (3) calls client.messages.create with model='claude-opus-4-6', max_tokens=4096, tools=TOOLS, messages=history, (4) implements the tool use loop: if stop_reason=='tool_use', extract all tool_use blocks, call handle_tool_call for each, append assistant message and tool_result user message to history, call API again, (5) extracts and returns final text response, (6) appends assistant response to history. Use adaptive thinking: thinking={'type': 'adaptive'}. Handle anthropic.APIError gracefully, returning a friendly error message in the user's language.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S06",
