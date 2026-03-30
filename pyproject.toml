@@ -1,12 +1,12 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "grocery-promo-bot"
 version = "0.1.0"
 description = "Bilingual Telegram bot for Chinese-Australian grocery shoppers"
-requires-python = ">=3.11"
+requires-python = ">=3.9"
 dependencies = [
     "anthropic>=0.40",
     "python-telegram-bot>=21",
