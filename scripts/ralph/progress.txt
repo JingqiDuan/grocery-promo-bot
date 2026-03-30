@@ -18,6 +18,15 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S16
+- Wrote README.md (English) and README.zh.md (Simplified Chinese) covering: project description, features, prerequisites, installation, .env variable guide, Supabase setup, Telegram bot setup, Terraform deploy, cron-job.org configuration, bot commands reference table, bilingual sample conversation, community channel + moderation, ASCII architecture diagram, source layout, test instructions, contributing guide
+- Files changed: README.md, README.zh.md
+- **Learnings for future iterations:**
+  - README-only stories do not affect test count or mypy errors — quality gate passes as long as existing tests still pass (59/59) and no new mypy errors are introduced
+  - README.zh.md is a full Simplified Chinese translation, not a summary — keep all sections in sync when the English README is updated
+  - Architecture diagrams in ASCII art are sufficient for a CLI-centric project; no external tooling required
+---
+
 ## 2026-03-30 - S15
 - Implemented full test suite: conftest.py fixtures, test_database_models.py, test_tool_handlers.py, test_vision.py, test_rate_limiter.py, test_reminders.py (59 tests, all passing)
 - Fixed checker.py: added `now: datetime.datetime | None = None` param for deterministic testing

@@ -97,7 +97,7 @@
       "id": "S16",
       "title": "README.md and README.zh.md with setup guide",
       "description": "Write comprehensive README.md in English covering: project description (bilingual Telegram bot for Chinese-Australian grocery shoppers), feature list with emoji bullets, prerequisites (Python 3.11+, AWS account, Supabase account, Anthropic API key, Telegram bot token from @BotFather), installation steps (git clone, python -m venv .venv, pip install -e ., cp .env.example .env), .env configuration guide explaining each variable, Supabase setup (create project, run schema/001_initial.sql), Telegram bot setup (BotFather steps, set webhook URL after deploy), cron-job.org setup (create two jobs: hourly GET /remind?secret=X and Wednesday 08:00 AEST GET /scrape?secret=X), Terraform deploy steps (terraform init, terraform plan, terraform apply), bot commands reference table, sample conversation transcript showing Chinese and English interactions, community channel setup, moderation system explanation (upvote/flag, auto-remove at 3 flags), architecture diagram in ASCII art, contributing guide. Write README.zh.md as a Simplified Chinese translation of the same content.",
-      "passes": false
+      "passes": true
     }
   ]
 }
