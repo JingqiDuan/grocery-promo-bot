@@ -18,6 +18,19 @@ Started: 2026-03-30
 - `tests/conftest.py` is the central fixtures file — add mocks there for shared use
 - pyproject.toml uses `[tool.pytest.ini_options]` with `asyncio_mode = "auto"` — no need for `@pytest.mark.asyncio` decorators
 
+## 2026-03-30 - S15
+- Implemented full test suite: conftest.py fixtures, test_database_models.py, test_tool_handlers.py, test_vision.py, test_rate_limiter.py, test_reminders.py (59 tests, all passing)
+- Fixed checker.py: added `now: datetime.datetime | None = None` param for deterministic testing
+- Fixed test_reminders.py: replaced time-relative `_make_promo` with fixed MOCK_NOW_24H/MOCK_NOW_1H constants; pass `now=` to check_and_send_reminders in each test
+- Files changed: src/grocery_bot/reminders/checker.py, tests/conftest.py, tests/test_database_models.py, tests/test_tool_handlers.py, tests/test_vision.py, tests/test_rate_limiter.py, tests/test_reminders.py
+- **Learnings for future iterations:**
+  - `check_and_send_reminders(now=)` parameter pattern: any function that calls `datetime.utcnow()` internally should accept an optional `now` override — avoids needing `freezegun` or patching C-extension datetime
+  - Reminder tests with `expiry_date` (date-only) are inherently time-dependent if hours_remaining uses `time.max`; fix by defining MOCK_NOW_24H/MOCK_NOW_1H constants and passing them to both `_make_promo` and the function under test
+  - `MOCK_NOW_24H = (2026-04-01, 02:00)`: 20h from now lands at 10 PM same day → hours_remaining ≈ 22h (>1, ≤24)
+  - `MOCK_NOW_1H = (2026-04-01, 23:05)`: 0.5h from now lands at 23:35 same day → hours_remaining ≈ 0.9h (≤1)
+  - Tests install: `pip3 install pytest pytest-asyncio anthropic pydantic-settings python-telegram-bot supabase` then `PYTHONPATH=src pytest tests/`
+---
+
 ## 2026-03-30 - S14
 - Created terraform/ directory with full AWS infrastructure configuration
 - terraform/variables.tf: 9 variables (aws_region, lambda_runtime, anthropic_api_key, telegram_bot_token, telegram_admin_id, telegram_community_channel, supabase_url, supabase_key, cron_secret)

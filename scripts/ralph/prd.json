@@ -91,7 +91,7 @@
       "id": "S15",
       "title": "Test suite — database, tools, vision, reminders",
       "description": "Implement the test suite. tests/conftest.py: pytest fixtures — mock_supabase (MagicMock for supabase client), mock_anthropic (MagicMock for anthropic AsyncAnthropic), mock_telegram_bot (MagicMock), settings_override (monkeypatched Settings with test values). tests/test_database_models.py: test Pydantic model validation for UserPromotion and CommunityPromotion — valid data, missing required fields, invalid status enum. tests/test_tool_handlers.py: test handle_tool_call dispatches correctly for each of the 6 tools with mocked database functions; test add_promotion parses ISO date correctly; test search_promotions passes filters to DB. tests/test_vision.py: test extract_deals_from_photo with a mocked Anthropic response returning a JSON array; test format_deals_for_selection outputs numbered list with correct bilingual format. tests/test_rate_limiter.py: test check_rate_limit returns True under limit and False at limit; test admin ID is always allowed. tests/test_reminders.py: test check_and_send_reminders sends correct messages for 24h and 1h windows using bitmask; test already-sent reminders are not re-sent; test mark_expired_promotions updates status.",
-      "passes": false
+      "passes": true
     },
     {
       "id": "S16",
