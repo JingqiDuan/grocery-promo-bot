@@ -18,11 +18,16 @@ from grocery_bot.i18n import get_string
 logger = logging.getLogger(__name__)
 
 
-async def check_and_send_reminders() -> None:
-    """Send 24h and 1h expiry reminders for active promotions, then mark expired."""
+async def check_and_send_reminders(now: datetime.datetime | None = None) -> None:
+    """Send 24h and 1h expiry reminders for active promotions, then mark expired.
+
+    Args:
+        now: Override current UTC time (used in tests for deterministic behaviour).
+    """
     bot = telegram.Bot(token=settings.TELEGRAM_BOT_TOKEN)
     promotions = get_expiring_promotions(hours=24)
-    now = datetime.datetime.utcnow()
+    if now is None:
+        now = datetime.datetime.utcnow()
 
     async with bot:
         for promo in promotions:
